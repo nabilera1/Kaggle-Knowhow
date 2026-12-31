@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 성적 | 캐글 첫걸음</title><meta name="description" content="수업별 진도와 퀴즈 점수를 확인하고 학급 점수표를 만드는 곳">
+<meta property="og:title" content="내 성적 | 캐글 첫걸음"><meta property="og:description" content="수업별 진도와 퀴즈 점수를 확인하고 학급 점수표를 만드는 곳"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css"></head>
+<body data-root="../" data-lesson="" data-data="">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top"><div><a class="brand" href="../"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="15" width="6" height="10" fill="#7db1ee"/><rect x="10" y="9" width="6" height="16" fill="#257de0"/><rect x="19" y="1" width="6" height="24" fill="#12304a"/></svg>캐글 첫걸음</a><nav aria-label="주 메뉴"><a href="../#course">수업</a><a href="../practice/">실습장</a><a href="../glossary/">용어집</a><a href="../scores/" aria-current=page>내 성적</a></nav></div></header>
+<script src="../assets/store.js"></script>
+<main class="page" id="main"><h1>내 성적</h1><p id="avg"></p><div class="scroll"><table id="mine" style="width:100%"><thead><tr><th>수업</th><th></th><th>최고 점수</th><th>단답형</th><th>서술형</th><th>푼 횟수</th><th>실습</th></tr></thead><tbody></tbody></table></div>
+<p>단답형은 자동으로 채점하고, 서술형은 채점 기준을 보며 스스로 매긴 점수예요.</p>
+<h2>점수 파일 만들기</h2><p>선생님께 점수를 낼 때 사용하세요. 이름과 반은 이 브라우저와 저장한 파일에만 남습니다.</p><div class="field"><label for="klass">반</label><input id="klass" placeholder="예: 2-3" maxlength="20"></div><div class="field"><label for="name">이름</label><input id="name" placeholder="예: 김민지" maxlength="40"></div><div class="row"><button class="btn" type="button" id="export">점수 파일 저장하기</button><button class="plain" type="button" id="wipe">내 기록 지우기</button><span id="msg" role="status"></span></div>
+<h2 id="teacher">선생님용: 학급 점수 모아보기</h2><p>학생들이 낸 점수 파일을 한꺼번에 고르면 표로 정리해 드려요. 파일은 이 컴퓨터 안에서만 읽습니다.</p><div class="row"><input type="file" id="files" accept=".json" multiple class="vh"><label class="btn" for="files">학생 점수 파일 고르기</label><span id="tmsg" role="status"></span></div>
+<div class="scroll"><table id="class" hidden style="width:100%"><thead><tr><th>반</th><th>이름</th><th>준비편</th><th>A편</th><th>B편</th><th>C편</th><th>평균</th></tr></thead><tbody></tbody></table></div><div class="row" id="tbtn" hidden><button class="btn" type="button" id="csv">엑셀용 파일로 저장하기</button><button class="plain" type="button" id="clear">표 비우기</button></div>
+<div class="note"><p>점수 파일은 학생이 고칠 수 있고 서술형은 자기 채점이에요. 성적에 반영하기보다 학습 확인용으로 쓰는 것이 알맞습니다.</p></div></main>
+<footer><div><p>진도와 점수는 이 브라우저에만 저장되며 서버로 보내지 않습니다.</p><p><a href="https://github.com/nabilera1/Kaggle-Knowhow">GitHub 저장소</a>에서 노트북을 내려받고 의견을 남길 수 있어요.</p></div></footer>
+<script src="../assets/scores.js"></script>
+</body></html>

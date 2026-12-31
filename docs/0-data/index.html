@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>데이터 분석 첫걸음 | 캐글 첫걸음</title><meta name="description" content="남극 펭귄 344마리의 기록으로 표를 다루고, 그래프를 그리고, 숫자에 속지 않는 법을 배웁니다. 파이썬이 처음이어도 괜찮아요.">
+<meta property="og:title" content="데이터 분석 첫걸음 | 캐글 첫걸음"><meta property="og:description" content="남극 펭귄 344마리의 기록으로 표를 다루고, 그래프를 그리고, 숫자에 속지 않는 법을 배웁니다. 파이썬이 처음이어도 괜찮아요."><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css"></head>
+<body data-root="../" data-lesson="l0" data-data="penguins">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top"><div><a class="brand" href="../"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="15" width="6" height="10" fill="#7db1ee"/><rect x="10" y="9" width="6" height="16" fill="#257de0"/><rect x="19" y="1" width="6" height="24" fill="#12304a"/></svg>캐글 첫걸음</a><nav aria-label="주 메뉴"><a href="../#course">수업</a><a href="../practice/">실습장</a><a href="../glossary/">용어집</a><a href="../scores/">내 성적</a></nav></div></header>
+<script src="../assets/store.js"></script>
+<div class="hero"><div class="in"><p class="crumb">준비편</p><h1>데이터 분석 첫걸음</h1><p>남극 펭귄 344마리의 기록으로 표를 다루고, 그래프를 그리고, 숫자에 속지 않는 법을 배웁니다. 파이썬이 처음이어도 괜찮아요.</p><div class="links"><a href="https://github.com/nabilera1/Kaggle-Knowhow/blob/main/notebooks/0_data_analysis.ipynb">실습 노트북 열기</a></div><div class="sim"><h2>한 사람이 평균을 얼마나 바꿀까요?</h2><div><p style="margin:0">친구 네 명의 용돈은 3, 4, 5, 6만 원이에요. 다섯 번째 친구의 용돈을 바꿔 보세요.</p><label for="m">다섯 번째 친구 <output id="mo"></output></label><input type="range" id="m" min="0" max="100" value="7"></div><div aria-live="polite"><p class="res" id="mr"></p><p id="mw"></p></div></div>
+<script>{const m=document.getElementById("m"),f=()=>{const v=+m.value,a=[3,4,5,6,v].sort((x,y)=>x-y),mean=a.reduce((x,y)=>x+y)/5;mo.textContent=v+"만 원";mr.textContent=`평균 ${mean.toFixed(1)}만 원, 중앙값 ${a[2]}만 원`;mw.textContent=mean>a[3]?"평균이 네 친구 모두의 용돈보다 커졌어요. 중앙값은 그대로 가운데를 지킵니다.":"아직은 평균과 중앙값이 비슷해요. 오른쪽 끝까지 밀어 보세요."};m.oninput=f;f()}</script></div></div>
+<div class="wrap"><nav class="toc" aria-label="이 수업의 차례"><div id="prog"><span></span><progress value="0" max="1" aria-label="실습 진도"></progress></div><ol><li><a href="#s0">왜 데이터 분석부터 배울까</a></li><li><a href="#s1">파이썬, 꼭 필요한 만큼만</a></li><li><a href="#s2">NumPy: 숫자를 한꺼번에 계산하기</a></li><li><a href="#s3">pandas: 표를 다루는 도구</a></li><li><a href="#s4">고르고, 정렬하고, 새로 만들기</a></li><li><a href="#s5">대표값과 퍼짐</a></li><li><a href="#s6">질문에 맞는 그래프 고르기</a></li><li><a href="#s7">묶어서 비교하기</a></li><li><a href="#s8">상관관계, 그리고 함정</a></li><li><a href="#s9">빈칸과 이상한 값 다루기</a></li><li><a href="#s10">한 편의 분석으로 정리하기</a></li><li><a href="#s-quiz">확인 문제와 점수</a></li></ol></nav><main id="main"><section id="s0"><h2><span class="num">0</span>왜 데이터 분석부터 배울까</h2>
+<p>캐글에서 좋은 모델을 만드는 사람은 대부분 <strong>데이터를 잘 들여다보는 사람</strong>이에요. 데이터를 이해하지 못하면 모델이 이상한 답을 내도 알아차릴 수 없거든요.</p>
+<p>이 준비편에서는 남극 펭귄 344마리의 기록으로 표를 다루고, 그래프를 그리고, 숫자에 속지 않는 법을 배웁니다.</p><figure id="fig-path"><div class="scroll" tabindex="0" role="group" aria-label="그림"><svg viewBox="0 0 724 170" role="img" aria-label="데이터 분석에서 분류, 회귀, 딥러닝으로 이어지는 학습 길"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4c6478"/></marker></defs><rect x="8" y="60" width="158" height="92" rx="6" fill="#e4effa" stroke="none" stroke-width="1.5" /><text x="87" y="90" font-size="14" fill="#4c6478" text-anchor="middle" font-weight="400">준비편</text><text x="87" y="116" font-size="20" fill="#12304a" text-anchor="middle" font-weight="700">데이터 분석</text><text x="87" y="140" font-size="14" fill="#4c6478" text-anchor="middle" font-weight="400">표, 그래프, 통계</text><line x1="168" y1="130" x2="188" y2="130" stroke="#4c6478" stroke-width="2" marker-end="url(#ah)"/><rect x="190" y="44" width="158" height="108" rx="6" fill="#cfe2f8" stroke="none" stroke-width="1.5" /><text x="269" y="74" font-size="14" fill="#4c6478" text-anchor="middle" font-weight="400">A편</text><text x="269" y="100" font-size="20" fill="#12304a" text-anchor="middle" font-weight="700">분류</text><text x="269" y="124" font-size="14" fill="#4c6478" text-anchor="middle" font-weight="400">타이타닉 생존자</text><line x1="350" y1="130" x2="370" y2="130" stroke="#4c6478" stroke-width="2" marker-end="url(#ah)"/><rect x="372" y="28" width="158" height="124" rx="6" fill="#7db1ee" stroke="none" stroke-width="1.5" /><text x="451" y="58" font-size="14" fill="#12304a" text-anchor="middle" font-weight="400">B편</text><text x="451" y="84" font-size="20" fill="#12304a" text-anchor="middle" font-weight="700">회귀</text><text x="451" y="108" font-size="14" fill="#12304a" text-anchor="middle" font-weight="400">집값</text><line x1="532" y1="130" x2="552" y2="130" stroke="#4c6478" stroke-width="2" marker-end="url(#ah)"/><rect x="554" y="12" width="158" height="140" rx="6" fill="#257de0" stroke="none" stroke-width="1.5" /><text x="633" y="42" font-size="14" fill="#fff" text-anchor="middle" font-weight="400">C편</text><text x="633" y="68" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">딥러닝</text><text x="633" y="92" font-size="14" fill="#fff" text-anchor="middle" font-weight="400">손글씨 숫자</text></svg></div><figcaption>이 교재의 전체 길. 앞 단계가 다음 단계의 바탕이 됩니다.</figcaption></figure><div class="box concept"><h4><b>새 개념</b>이 페이지의 코드는 바로 실행돼요</h4><p>코드 칸의 <strong>실행</strong> 단추를 누르면 여러분의 브라우저 안에서 진짜 파이썬이 돌아갑니다. 설치할 것도, 로그인할 것도 없어요. 코드를 고쳐서 다시 실행해 보세요. 망가져도 <strong>처음 코드로</strong> 단추를 누르면 돌아옵니다.</p></div></section><section id="s1"><h2><span class="num">1</span>파이썬, 꼭 필요한 만큼만</h2>
+<p>값에 이름을 붙인 것을 <strong>변수</strong>라고 해요. 여러 값을 순서대로 담은 것은 <strong>리스트</strong>입니다.</p><div class="cell" data-k="code"><pre><code><span class="n">name</span> <span class="o">=</span> <span class="s2">"민지"</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="p">[</span><span class="mi">80</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">70</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"의 점수:"</span><span class="p">,</span> <span class="n">scores</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"첫 번째 점수:"</span><span class="p">,</span> <span class="n">scores</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"점수 개수:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">scores</span><span class="p">))</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>민지 의 점수: [80, 95, 70]
+첫 번째 점수: 80
+점수 개수: 3
+</pre></div><p>파이썬은 <strong>0부터 세요.</strong> 그래서 첫 번째 값이 <code>scores[0]</code>입니다.</p>
+<p><code>if</code>는 조건에 따라 다르게 행동하게 하고, <code>for</code>는 하나씩 꺼내며 반복합니다.</p><div class="cell" data-k="code"><pre><code><span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">s</span> <span class="o">&gt;=</span> <span class="mi">80</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"통과"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"다시 도전"</span><span class="p">)</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>80 통과
+95 통과
+70 다시 도전
+</pre></div><p>들여쓰기(빈칸 4개)가 "여기까지가 한 묶음"이라는 표시예요. 들여쓰기가 틀리면 오류가 납니다.</p>
+<p>자주 하는 일은 <strong>함수</strong>로 묶어 이름을 붙여요. <code>def</code>로 만들고 <code>return</code>으로 결과를 돌려줍니다.</p><div class="cell" data-k="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">average</span><span class="p">(</span><span class="n">numbers</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"평균:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">average</span><span class="p">(</span><span class="n">scores</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"다른 자료의 평균:"</span><span class="p">,</span> <span class="n">average</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">60</span><span class="p">]))</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>평균: 81.7
+다른 자료의 평균: 30.0
+</pre></div><div class="box try"><h4>직접 해보기</h4><p>리스트에서 가장 큰 값과 가장 작은 값의 차이를 돌려주는 함수 <code>spread</code>를 만들어 보세요. <code>max()</code>와 <code>min()</code>을 쓰면 됩니다.</p><div class="cell" data-k="try"><pre><code><span class="c1"># 여기에 직접 써 보세요</span>
+</code></pre></div><details><summary>답 보기</summary><div class="cell" data-k="try"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">spread</span><span class="p">(</span><span class="n">numbers</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span> <span class="o">-</span> <span class="nb">min</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">spread</span><span class="p">([</span><span class="mi">80</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">70</span><span class="p">]))</span>
+</code></pre></div><p>95 - 70 = 25가 나옵니다. 이 값을 통계에서는 <strong>범위</strong>라고 불러요.</p></details></div></section><section id="s2"><h2><span class="num">2</span>NumPy: 숫자를 한꺼번에 계산하기</h2>
+<p>리스트의 모든 숫자에 5점씩 더하려면 반복문이 필요해요. <strong>NumPy(넘파이) 배열</strong>은 반복문 없이 한 번에 계산합니다.</p><div class="cell" data-k="code"><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">80</span><span class="p">,</span> <span class="mi">95</span><span class="p">,</span> <span class="mi">70</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"5점씩 더하기:"</span><span class="p">,</span> <span class="n">arr</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"80점 이상인가:"</span><span class="p">,</span> <span class="n">arr</span> <span class="o">&gt;=</span> <span class="mi">80</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"80점 이상만:"</span><span class="p">,</span> <span class="n">arr</span><span class="p">[</span><span class="n">arr</span> <span class="o">&gt;=</span> <span class="mi">80</span><span class="p">])</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>5점씩 더하기: [ 85 100  75]
+80점 이상인가: [ True  True False]
+80점 이상만: [80 95]
+</pre></div><p>마지막 줄이 중요해요. <code>arr &gt;= 80</code>은 참과 거짓의 목록이고, 그것을 대괄호에 넣으면 <strong>참인 자리의 값만</strong> 남습니다.</p>
+<p>숫자를 가로세로로 늘어놓은 표도 만들 수 있어요.</p><div class="cell" data-k="code"><pre><code><span class="n">table</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">80</span><span class="p">,</span> <span class="mi">90</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">60</span><span class="p">,</span> <span class="mi">70</span><span class="p">],</span>
+                  <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">50</span><span class="p">]])</span>   <span class="c1"># 세 명의 국어, 수학 점수</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"모양:"</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"과목별 평균:"</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"사람별 평균:"</span><span class="p">,</span> <span class="n">table</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>모양: (3, 2)
+과목별 평균: [80. 70.]
+사람별 평균: [85. 65. 75.]
+</pre></div><div class="box concept"><h4><b>새 개념</b>axis: 어느 방향으로 계산할까</h4><p><code>axis=0</code>은 위에서 아래로(열마다), <code>axis=1</code>은 왼쪽에서 오른쪽으로(행마다) 계산해요. 헷갈리면 결과의 개수를 보세요. 과목이 2개니까 과목별 평균은 2개가 나와야 합니다.</p></div></section><section id="s3"><h2><span class="num">3</span>pandas: 표를 다루는 도구</h2>
+<p>이제 진짜 데이터를 만나 볼까요? 남극 파머 군도에서 조사한 펭귄 기록입니다.</p><div class="cell" data-k="code"><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">path</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="s2">"data/penguins.csv"</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"../data/penguins.csv"</span><span class="p">)]</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">()]</span>
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/mwaskom/seaborn-data/master/penguins.csv"</span>
+<span class="n">penguins</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">path</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">path</span> <span class="k">else</span> <span class="n">url</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"크기:"</span><span class="p">,</span> <span class="n">penguins</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">penguins</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>크기: (344, 7)
+</pre><div class="scroll"><div>
+
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>species</th>
+      <th>island</th>
+      <th>bill_length_mm</th>
+      <th>bill_depth_mm</th>
+      <th>flipper_length_mm</th>
+      <th>body_mass_g</th>
+      <th>sex</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Adelie</td>
+      <td>Torgersen</td>
+      <td>39.1</td>
+      <td>18.7</td>
+      <td>181.0</td>
+      <td>3750.0</td>
+      <td>MALE</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Adelie</td>
+      <td>Torgersen</td>
+      <td>39.5</td>
+      <td>17.4</td>
+      <td>186.0</td>
+      <td>3800.0</td>
+      <td>FEMALE</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Adelie</td>
+      <td>Torgersen</td>
+      <td>40.3</td>
+      <td>18.0</td>
+      <td>195.0</td>
+      <td>3250.0</td>
+      <td>FEMALE</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Adelie</td>
+      <td>Torgersen</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Adelie</td>
+      <td>Torgersen</td>
+      <td>36.7</td>
+      <td>19.3</td>
+      <td>193.0</td>
+      <td>3450.0</td>
+      <td>FEMALE</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><figure id="fig-table"><div class="scroll" tabindex="0" role="group" aria-label="그림"><svg viewBox="0 0 720 215" role="img" aria-label="행은 펭귄 한 마리, 열은 한 가지 정보"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4c6478"/></marker></defs><rect x="150" y="40" width="105" height="30" rx="0" fill="#12304a" stroke="#fff" stroke-width="1.5" /><text x="202.5" y="60" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">종</text><rect x="150" y="70" width="105" height="30" rx="0" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><text x="202.5" y="90" font-size="14" fill="#12304a" text-anchor="middle" font-weight="400">Adelie</text><rect x="150" y="100" width="105" height="30" rx="0" fill="#e4effa" stroke="#b9cbdb" stroke-width="1.5" /><text x="202.5" y="120" font-size="14" fill="#12304a" text-anchor="middle" font-weight="700">Adelie</text><rect x="150" y="130" width="105" height="30" rx="0" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><text x="202.5" y="150" font-size="14" fill="#12304a" text-anchor="middle" font-weight="400">Gentoo</text><rect x="255" y="40" width="105" height="30" rx="0" fill="#12304a" stroke="#fff" stroke-width="1.5" /><text x="307.5" y="60" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">섬</text><rect x="255" y="70" width="105" height="30" rx="0" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><text x="307.5" y="90" font-size="14" fill="#12304a" text-anchor="middle" font-weight="400">Torgersen</text><rect x="255" y="100" width="105" height="30" rx="0" fill="#e4effa" stroke="#b9cbdb" stroke-width="1.5" /><text x="307.5" y="120" font-size="14" fill="#12304a" text-anchor="middle" font-weight="700">Torgersen</text><rect x="255" y="130" width="105" height="30" rx="0" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><text x="307.5" y="150" font-size="14" fill="#12304a" text-anchor="middle" font-weight="400">Biscoe</text><rect x="360" y="40" width="105" height="30" rx="0" fill="#12304a" stroke="#fff" stroke-width="1.5" /><text x="412.5" y="60" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">날개(mm)</text><rect x="360" y="70" width="105" height="30" rx="0" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><text x="412.5" y="90" font-size="14" fill="#12304a" text-anchor="middle" font-weight="400">181</text><rect x="360" y="100" width="105" height="30" rx="0" fill="#e4effa" stroke="#b9cbdb" stroke-width="1.5" /><text x="412.5" y="120" font-size="14" fill="#12304a" text-anchor="middle" font-weight="700">186</text><rect x="360" y="130" width="105" height="30" rx="0" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><text x="412.5" y="150" font-size="14" fill="#12304a" text-anchor="middle" font-weight="400">221</text><rect x="465" y="40" width="105" height="30" rx="0" fill="#12304a" stroke="#fff" stroke-width="1.5" /><text x="517.5" y="60" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">몸무게(g)</text><rect x="465" y="70" width="105" height="30" rx="0" fill="#e4effa" stroke="#b9cbdb" stroke-width="1.5" /><text x="517.5" y="90" font-size="14" fill="#12304a" text-anchor="middle" font-weight="700">3750</text><rect x="465" y="100" width="105" height="30" rx="0" fill="#cfe2f8" stroke="#b9cbdb" stroke-width="1.5" /><text x="517.5" y="120" font-size="14" fill="#12304a" text-anchor="middle" font-weight="700">3800</text><rect x="465" y="130" width="105" height="30" rx="0" fill="#e4effa" stroke="#b9cbdb" stroke-width="1.5" /><text x="517.5" y="150" font-size="14" fill="#12304a" text-anchor="middle" font-weight="700">6300</text><text x="620" y="120" font-size="15" fill="#12304a" text-anchor="start" font-weight="700">행: 한 마리</text><line x1="612" y1="115" x2="576" y2="115" stroke="#4c6478" stroke-width="2" marker-end="url(#ah)"/><text x="517" y="24" font-size="15" fill="#12304a" text-anchor="middle" font-weight="700">열: 한 가지 정보</text><text x="360" y="190" font-size="14" fill="#4c6478" text-anchor="middle" font-weight="400">행과 열이 만나는 칸 = 그 펭귄의 몸무게</text></svg></div><figcaption>표를 읽는 법. 행은 펭귄 한 마리, 열은 한 가지 정보예요.</figcaption></figure><div class="scroll"><table>
+<thead>
+<tr>
+<th>열 이름</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>species</code></td>
+<td>종 (Adelie, Chinstrap, Gentoo)</td>
+</tr>
+<tr>
+<td><code>island</code></td>
+<td>사는 섬</td>
+</tr>
+<tr>
+<td><code>bill_length_mm</code></td>
+<td>부리 길이(mm)</td>
+</tr>
+<tr>
+<td><code>bill_depth_mm</code></td>
+<td>부리 높이(mm)</td>
+</tr>
+<tr>
+<td><code>flipper_length_mm</code></td>
+<td>날개 길이(mm)</td>
+</tr>
+<tr>
+<td><code>body_mass_g</code></td>
+<td>몸무게(g)</td>
+</tr>
+<tr>
+<td><code>sex</code></td>
+<td>성별</td>
+</tr>
+</tbody>
+</table></div>
+<p>표를 받으면 <strong>크기 → 앞부분 → 자료형과 빈칸</strong> 순서로 확인하세요. <code>info()</code>가 마지막 두 가지를 한 번에 보여 줍니다.</p><div class="cell" data-k="code"><pre><code><span class="n">penguins</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>&lt;class &#x27;pandas.DataFrame&#x27;&gt;
+RangeIndex: 344 entries, 0 to 343
+Data columns (total 7 columns):
+ #   Column             Non-Null Count  Dtype  
+---  ------             --------------  -----  
+ 0   species            344 non-null    str    
+ 1   island             344 non-null    str    
+ 2   bill_length_mm     342 non-null    float64
+ 3   bill_depth_mm      342 non-null    float64
+ 4   flipper_length_mm  342 non-null    float64
+ 5   body_mass_g        342 non-null    float64
+ 6   sex                333 non-null    str    
+dtypes: float64(4), str(3)
+memory usage: 18.9 KB
+</pre></div><p><code>Non-Null Count</code>는 비어 있지 않은 칸의 수예요. <code>sex</code>는 333개뿐이니 344 - 333 = 11칸이 비었습니다.</p><div class="box concept"><h4><b>새 개념</b>숫자형과 범주형</h4><p>몸무게처럼 크기를 잴 수 있으면 <strong>숫자형</strong>, 종이나 섬처럼 종류를 나타내면 <strong>범주형</strong>이에요. 어떤 그래프를 그릴지, 어떻게 계산할지가 여기서 갈립니다.</p>
+<p><strong>주의할 예:</strong> 우편번호나 반 번호는 숫자로 적지만 범주형이에요. 1반과 3반의 평균이 2반이 되지는 않으니까요.</p></div></section><section id="s4"><h2><span class="num">4</span>고르고, 정렬하고, 새로 만들기</h2><div class="cell" data-k="code"><pre><code><span class="n">heavy</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">[</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">5500</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"5.5kg 이상인 펭귄:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">heavy</span><span class="p">),</span> <span class="s2">"마리"</span><span class="p">)</span>
+<span class="n">heavy</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"body_mass_g"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>5.5kg 이상인 펭귄: 33 마리
+</pre><div class="scroll"><div>
+
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>species</th>
+      <th>island</th>
+      <th>bill_length_mm</th>
+      <th>bill_depth_mm</th>
+      <th>flipper_length_mm</th>
+      <th>body_mass_g</th>
+      <th>sex</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>237</th>
+      <td>Gentoo</td>
+      <td>Biscoe</td>
+      <td>49.2</td>
+      <td>15.2</td>
+      <td>221.0</td>
+      <td>6300.0</td>
+      <td>MALE</td>
+    </tr>
+    <tr>
+      <th>253</th>
+      <td>Gentoo</td>
+      <td>Biscoe</td>
+      <td>59.6</td>
+      <td>17.0</td>
+      <td>230.0</td>
+      <td>6050.0</td>
+      <td>MALE</td>
+    </tr>
+    <tr>
+      <th>337</th>
+      <td>Gentoo</td>
+      <td>Biscoe</td>
+      <td>48.8</td>
+      <td>16.2</td>
+      <td>222.0</td>
+      <td>6000.0</td>
+      <td>MALE</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p>조건이 두 개면 각각 괄호로 싸고 <code>&amp;</code>(그리고)나 <code>|</code>(또는)로 잇습니다.</p><div class="cell" data-k="code"><pre><code><span class="n">cond</span> <span class="o">=</span> <span class="p">(</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"species"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Adelie"</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">4500</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"4.5kg 넘는 아델리 펭귄:"</span><span class="p">,</span> <span class="n">cond</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">"마리"</span><span class="p">)</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>4.5kg 넘는 아델리 펭귄: 7 마리
+</pre></div><p>참은 1, 거짓은 0으로 계산되기 때문에 <code>sum()</code>이 곧 개수예요.</p>
+<p>이미 있는 열로 새 열을 만들 수도 있어요.</p><div class="cell" data-k="code"><pre><code><span class="n">penguins</span><span class="p">[</span><span class="s2">"body_mass_kg"</span><span class="p">]</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">1000</span>
+<span class="n">penguins</span><span class="p">[[</span><span class="s2">"species"</span><span class="p">,</span> <span class="s2">"body_mass_g"</span><span class="p">,</span> <span class="s2">"body_mass_kg"</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><div class="scroll"><div>
+
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>species</th>
+      <th>body_mass_g</th>
+      <th>body_mass_kg</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Adelie</td>
+      <td>3750.0</td>
+      <td>3.75</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Adelie</td>
+      <td>3800.0</td>
+      <td>3.80</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Adelie</td>
+      <td>3250.0</td>
+      <td>3.25</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><div class="box try"><h4>직접 해보기</h4><p><code>Biscoe</code> 섬에 사는 펭귄은 모두 몇 마리인가요? 그중 <code>Gentoo</code> 종은 몇 마리인가요?</p><div class="cell" data-k="try"><pre><code><span class="c1"># 여기에 직접 써 보세요</span>
+</code></pre></div><details><summary>답 보기</summary><div class="cell" data-k="try"><pre><code><span class="n">biscoe</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">[</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"island"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Biscoe"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">biscoe</span><span class="p">),</span> <span class="p">(</span><span class="n">biscoe</span><span class="p">[</span><span class="s2">"species"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Gentoo"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre></div><p>168마리 중 124마리가 젠투 펭귄이에요.</p></details></div></section><section id="s5"><h2><span class="num">5</span>대표값과 퍼짐</h2>
+<p>자료 전체를 숫자 하나로 나타낸 것이 <strong>대표값</strong>이에요. 평균과 중앙값이 대표적입니다. 하지만 대표값만 보면 자료가 얼마나 <strong>퍼져 있는지</strong> 알 수 없어요.</p><div class="cell" data-k="extra"><pre><code><span class="c1"># 추가 예제: 평균은 같지만 전혀 다른 두 반</span>
+<span class="n">class_a</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">68</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">71</span><span class="p">,</span> <span class="mi">71</span><span class="p">])</span>
+<span class="n">class_b</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">40</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">100</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"평균:"</span><span class="p">,</span> <span class="n">class_a</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">class_b</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"표준편차:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">class_a</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">class_b</span><span class="o">.</span><span class="n">std</span><span class="p">(),</span> <span class="mi">1</span><span class="p">))</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>평균: 70.0 70.0
+표준편차: 1.2 23.7
+</pre></div><div class="box concept"><h4><b>새 개념</b>표준편차</h4><p>값들이 평균에서 <strong>보통 얼마나 떨어져 있는지</strong>를 나타내요. 작으면 옹기종기 모여 있고, 크면 넓게 흩어져 있습니다. 위의 두 반은 평균이 70점으로 같지만 b반은 점수 차이가 훨씬 커요.</p></div><p><code>describe()</code>는 이런 값들을 한 번에 계산해 줍니다.</p><div class="cell" data-k="code"><pre><code><span class="n">penguins</span><span class="p">[[</span><span class="s2">"bill_length_mm"</span><span class="p">,</span> <span class="s2">"flipper_length_mm"</span><span class="p">,</span> <span class="s2">"body_mass_g"</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><div class="scroll"><div>
+
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>bill_length_mm</th>
+      <th>flipper_length_mm</th>
+      <th>body_mass_g</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>count</th>
+      <td>342.0</td>
+      <td>342.0</td>
+      <td>342.0</td>
+    </tr>
+    <tr>
+      <th>mean</th>
+      <td>43.9</td>
+      <td>200.9</td>
+      <td>4201.8</td>
+    </tr>
+    <tr>
+      <th>std</th>
+      <td>5.5</td>
+      <td>14.1</td>
+      <td>802.0</td>
+    </tr>
+    <tr>
+      <th>min</th>
+      <td>32.1</td>
+      <td>172.0</td>
+      <td>2700.0</td>
+    </tr>
+    <tr>
+      <th>25%</th>
+      <td>39.2</td>
+      <td>190.0</td>
+      <td>3550.0</td>
+    </tr>
+    <tr>
+      <th>50%</th>
+      <td>44.4</td>
+      <td>197.0</td>
+      <td>4050.0</td>
+    </tr>
+    <tr>
+      <th>75%</th>
+      <td>48.5</td>
+      <td>213.0</td>
+      <td>4750.0</td>
+    </tr>
+    <tr>
+      <th>max</th>
+      <td>59.6</td>
+      <td>231.0</td>
+      <td>6300.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p><code>25%</code>, <code>50%</code>, <code>75%</code>는 작은 값부터 줄을 세웠을 때 그 위치에 있는 값이에요. <strong><code>50%</code>가 곧 중앙값</strong>입니다. 몸무게는 평균(약 4202g)이 중앙값(4050g)보다 커요. 무거운 펭귄들이 평균을 끌어올렸다는 신호입니다.</p>
+</section><section id="s6"><h2><span class="num">6</span>질문에 맞는 그래프 고르기</h2>
+<p>그래프는 예쁘게 그리는 것보다 <strong>질문에 맞게 고르는 것</strong>이 먼저예요.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>알고 싶은 것</th>
+<th>그래프</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>값이 어떻게 퍼져 있나?</td>
+<td>히스토그램</td>
+</tr>
+<tr>
+<td>종류별로 얼마나 다른가?</td>
+<td>막대그래프, 상자그림</td>
+</tr>
+<tr>
+<td>두 숫자가 함께 움직이나?</td>
+<td>산점도</td>
+</tr>
+<tr>
+<td>시간에 따라 어떻게 변하나?</td>
+<td>선그래프</td>
+</tr>
+</tbody>
+</table></div><div class="cell" data-k="code" data-alt="펭귄 몸무게 히스토그램"><pre><code><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">(),</span> <span class="n">bins</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Body mass (g)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Number of penguins"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><img src="img/plot1.png" alt="펭귄 몸무게 히스토그램" width="1379" height="692" loading="lazy"></div><p><strong>그래프 읽기:</strong> 3500g 근처에 가장 많이 모여 있고 오른쪽으로 길게 늘어져 있어요. 한 덩어리가 아니라 여러 무리가 섞여 있는 듯합니다. 종별로 나눠 볼까요?</p><div class="cell" data-k="code" data-alt="펭귄 종별 몸무게 상자그림"><pre><code><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Adelie"</span><span class="p">,</span> <span class="s2">"Chinstrap"</span><span class="p">,</span> <span class="s2">"Gentoo"</span><span class="p">]</span>
+<span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">penguins</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"species"</span><span class="p">]</span> <span class="o">==</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"body_mass_g"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">tick_labels</span><span class="o">=</span><span class="n">names</span><span class="p">,</span> <span class="n">widths</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">patch_artist</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+           <span class="n">boxprops</span><span class="o">=</span><span class="p">{</span><span class="s2">"facecolor"</span><span class="p">:</span> <span class="s2">"#cfe2f8"</span><span class="p">},</span> <span class="n">medianprops</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#12304a"</span><span class="p">,</span> <span class="s2">"lw"</span><span class="p">:</span> <span class="mi">2</span><span class="p">})</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Body mass (g)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><img src="img/plot2.png" alt="펭귄 종별 몸무게 상자그림" width="1414" height="647" loading="lazy"></div><div class="box concept"><h4><b>새 개념</b>상자그림 읽는 법</h4><p>상자 가운데 선이 중앙값, 상자의 아래와 위가 25%와 75% 위치예요. 그러니까 <strong>상자 안에 자료의 절반</strong>이 들어 있습니다. 상자에서 멀리 떨어진 점은 이상치 후보예요.</p></div><p><strong>그래프 읽기:</strong> 젠투의 상자 전체가 다른 두 종보다 위에 있어요. 히스토그램의 긴 오른쪽 꼬리는 대부분 젠투 펭귄이었네요.</p>
+</section><section id="s7"><h2><span class="num">7</span>묶어서 비교하기</h2>
+<p><code>groupby</code>는 "종류별로 묶어 → 계산할 열을 고르고 → 계산한다"예요. <code>agg</code>를 쓰면 여러 계산을 한꺼번에 할 수 있습니다.</p><div class="cell" data-k="code"><pre><code><span class="n">penguins</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"species"</span><span class="p">)[</span><span class="s2">"body_mass_g"</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"count"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><div class="scroll"><div>
+
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>count</th>
+      <th>mean</th>
+      <th>median</th>
+    </tr>
+    <tr>
+      <th>species</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Adelie</th>
+      <td>151</td>
+      <td>3701.0</td>
+      <td>3700.0</td>
+    </tr>
+    <tr>
+      <th>Chinstrap</th>
+      <td>68</td>
+      <td>3733.0</td>
+      <td>3700.0</td>
+    </tr>
+    <tr>
+      <th>Gentoo</th>
+      <td>123</td>
+      <td>5076.0</td>
+      <td>5000.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p>두 가지 기준으로 묶을 때는 <strong>피벗 테이블</strong>이 보기 좋아요.</p><div class="cell" data-k="code"><pre><code><span class="n">penguins</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"species"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"sex"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"body_mass_g"</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><div class="scroll"><div>
+
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>sex</th>
+      <th>FEMALE</th>
+      <th>MALE</th>
+    </tr>
+    <tr>
+      <th>species</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Adelie</th>
+      <td>3369.0</td>
+      <td>4043.0</td>
+    </tr>
+    <tr>
+      <th>Chinstrap</th>
+      <td>3527.0</td>
+      <td>3939.0</td>
+    </tr>
+    <tr>
+      <th>Gentoo</th>
+      <td>4680.0</td>
+      <td>5485.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p>세 종 모두 수컷이 더 무거워요. 하지만 젠투는 <strong>암컷도</strong> 아델리 수컷보다 무겁습니다.</p><div class="box warn"><h4><b>주의</b>평균 옆에는 항상 개수를 두세요</h4><p>3명의 평균과 300명의 평균은 믿을 수 있는 정도가 달라요. 묶어서 평균을 낼 때는 <code>count</code>를 함께 보는 습관을 들이세요.</p></div></section><section id="s8"><h2><span class="num">8</span>상관관계, 그리고 함정</h2>
+<p>두 숫자가 함께 커지거나 작아지는 정도를 <strong>상관계수</strong>로 나타내요. -1부터 1까지의 값입니다.</p><figure id="fig-corr"><div class="scroll" tabindex="0" role="group" aria-label="그림"><svg viewBox="0 0 720 220" role="img" aria-label="양의 상관, 음의 상관, 상관 없음의 산점도"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4c6478"/></marker></defs><rect x="20" y="10" width="200" height="150" rx="2" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><circle cx="202" cy="29" r="4" fill="#257de0" opacity=".75"/><circle cx="137" cy="65" r="4" fill="#257de0" opacity=".75"/><circle cx="97" cy="98" r="4" fill="#257de0" opacity=".75"/><circle cx="102" cy="84" r="4" fill="#257de0" opacity=".75"/><circle cx="111" cy="93" r="4" fill="#257de0" opacity=".75"/><circle cx="39" cy="152" r="4" fill="#257de0" opacity=".75"/><circle cx="111" cy="85" r="4" fill="#257de0" opacity=".75"/><circle cx="85" cy="102" r="4" fill="#257de0" opacity=".75"/><circle cx="129" cy="88" r="4" fill="#257de0" opacity=".75"/><circle cx="106" cy="92" r="4" fill="#257de0" opacity=".75"/><circle cx="109" cy="122" r="4" fill="#257de0" opacity=".75"/><circle cx="93" cy="95" r="4" fill="#257de0" opacity=".75"/><circle cx="78" cy="108" r="4" fill="#257de0" opacity=".75"/><circle cx="104" cy="115" r="4" fill="#257de0" opacity=".75"/><circle cx="139" cy="71" r="4" fill="#257de0" opacity=".75"/><circle cx="110" cy="103" r="4" fill="#257de0" opacity=".75"/><circle cx="158" cy="50" r="4" fill="#257de0" opacity=".75"/><circle cx="112" cy="114" r="4" fill="#257de0" opacity=".75"/><circle cx="121" cy="95" r="4" fill="#257de0" opacity=".75"/><circle cx="182" cy="34" r="4" fill="#257de0" opacity=".75"/><circle cx="142" cy="56" r="4" fill="#257de0" opacity=".75"/><circle cx="100" cy="124" r="4" fill="#257de0" opacity=".75"/><circle cx="113" cy="96" r="4" fill="#257de0" opacity=".75"/><circle cx="142" cy="66" r="4" fill="#257de0" opacity=".75"/><circle cx="197" cy="39" r="4" fill="#257de0" opacity=".75"/><circle cx="109" cy="74" r="4" fill="#257de0" opacity=".75"/><circle cx="110" cy="106" r="4" fill="#257de0" opacity=".75"/><circle cx="160" cy="53" r="4" fill="#257de0" opacity=".75"/><circle cx="85" cy="122" r="4" fill="#257de0" opacity=".75"/><circle cx="108" cy="77" r="4" fill="#257de0" opacity=".75"/><circle cx="155" cy="61" r="4" fill="#257de0" opacity=".75"/><circle cx="143" cy="73" r="4" fill="#257de0" opacity=".75"/><circle cx="124" cy="103" r="4" fill="#257de0" opacity=".75"/><circle cx="147" cy="47" r="4" fill="#257de0" opacity=".75"/><circle cx="161" cy="48" r="4" fill="#257de0" opacity=".75"/><circle cx="82" cy="98" r="4" fill="#257de0" opacity=".75"/><circle cx="53" cy="127" r="4" fill="#257de0" opacity=".75"/><circle cx="131" cy="85" r="4" fill="#257de0" opacity=".75"/><circle cx="148" cy="75" r="4" fill="#257de0" opacity=".75"/><circle cx="102" cy="107" r="4" fill="#257de0" opacity=".75"/><circle cx="77" cy="99" r="4" fill="#257de0" opacity=".75"/><circle cx="121" cy="101" r="4" fill="#257de0" opacity=".75"/><text x="120" y="186" font-size="15" fill="#12304a" text-anchor="middle" font-weight="700">강한 양의 상관</text><text x="120" y="208" font-size="13.5" fill="#4c6478" text-anchor="middle" font-weight="400">상관계수 약 0.9</text><rect x="260" y="10" width="200" height="150" rx="2" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><circle cx="336" cy="59" r="4" fill="#257de0" opacity=".75"/><circle cx="347" cy="82" r="4" fill="#257de0" opacity=".75"/><circle cx="369" cy="98" r="4" fill="#257de0" opacity=".75"/><circle cx="383" cy="92" r="4" fill="#257de0" opacity=".75"/><circle cx="310" cy="64" r="4" fill="#257de0" opacity=".75"/><circle cx="291" cy="56" r="4" fill="#257de0" opacity=".75"/><circle cx="360" cy="77" r="4" fill="#257de0" opacity=".75"/><circle cx="409" cy="77" r="4" fill="#257de0" opacity=".75"/><circle cx="390" cy="108" r="4" fill="#257de0" opacity=".75"/><circle cx="369" cy="99" r="4" fill="#257de0" opacity=".75"/><circle cx="347" cy="95" r="4" fill="#257de0" opacity=".75"/><circle cx="372" cy="114" r="4" fill="#257de0" opacity=".75"/><circle cx="350" cy="70" r="4" fill="#257de0" opacity=".75"/><circle cx="393" cy="92" r="4" fill="#257de0" opacity=".75"/><circle cx="328" cy="65" r="4" fill="#257de0" opacity=".75"/><circle cx="365" cy="83" r="4" fill="#257de0" opacity=".75"/><circle cx="356" cy="80" r="4" fill="#257de0" opacity=".75"/><circle cx="382" cy="97" r="4" fill="#257de0" opacity=".75"/><circle cx="369" cy="115" r="4" fill="#257de0" opacity=".75"/><circle cx="420" cy="121" r="4" fill="#257de0" opacity=".75"/><circle cx="420" cy="136" r="4" fill="#257de0" opacity=".75"/><circle cx="278" cy="41" r="4" fill="#257de0" opacity=".75"/><circle cx="346" cy="89" r="4" fill="#257de0" opacity=".75"/><circle cx="336" cy="75" r="4" fill="#257de0" opacity=".75"/><circle cx="381" cy="85" r="4" fill="#257de0" opacity=".75"/><circle cx="269" cy="33" r="4" fill="#257de0" opacity=".75"/><circle cx="407" cy="117" r="4" fill="#257de0" opacity=".75"/><circle cx="403" cy="99" r="4" fill="#257de0" opacity=".75"/><circle cx="308" cy="42" r="4" fill="#257de0" opacity=".75"/><circle cx="321" cy="33" r="4" fill="#257de0" opacity=".75"/><circle cx="328" cy="98" r="4" fill="#257de0" opacity=".75"/><circle cx="362" cy="73" r="4" fill="#257de0" opacity=".75"/><circle cx="386" cy="109" r="4" fill="#257de0" opacity=".75"/><circle cx="442" cy="135" r="4" fill="#257de0" opacity=".75"/><circle cx="352" cy="67" r="4" fill="#257de0" opacity=".75"/><circle cx="391" cy="87" r="4" fill="#257de0" opacity=".75"/><circle cx="366" cy="73" r="4" fill="#257de0" opacity=".75"/><circle cx="430" cy="127" r="4" fill="#257de0" opacity=".75"/><circle cx="390" cy="78" r="4" fill="#257de0" opacity=".75"/><circle cx="415" cy="124" r="4" fill="#257de0" opacity=".75"/><circle cx="317" cy="60" r="4" fill="#257de0" opacity=".75"/><circle cx="352" cy="67" r="4" fill="#257de0" opacity=".75"/><circle cx="327" cy="73" r="4" fill="#257de0" opacity=".75"/><circle cx="420" cy="89" r="4" fill="#257de0" opacity=".75"/><text x="360" y="186" font-size="15" fill="#12304a" text-anchor="middle" font-weight="700">강한 음의 상관</text><text x="360" y="208" font-size="13.5" fill="#4c6478" text-anchor="middle" font-weight="400">상관계수 약 -0.9</text><rect x="500" y="10" width="200" height="150" rx="2" fill="#fff" stroke="#b9cbdb" stroke-width="1.5" /><circle cx="641" cy="144" r="4" fill="#257de0" opacity=".75"/><circle cx="687" cy="81" r="4" fill="#257de0" opacity=".75"/><circle cx="599" cy="89" r="4" fill="#257de0" opacity=".75"/><circle cx="585" cy="116" r="4" fill="#257de0" opacity=".75"/><circle cx="607" cy="69" r="4" fill="#257de0" opacity=".75"/><circle cx="629" cy="99" r="4" fill="#257de0" opacity=".75"/><circle cx="577" cy="138" r="4" fill="#257de0" opacity=".75"/><circle cx="615" cy="93" r="4" fill="#257de0" opacity=".75"/><circle cx="599" cy="89" r="4" fill="#257de0" opacity=".75"/><circle cx="665" cy="82" r="4" fill="#257de0" opacity=".75"/><circle cx="573" cy="122" r="4" fill="#257de0" opacity=".75"/><circle cx="642" cy="67" r="4" fill="#257de0" opacity=".75"/><circle cx="574" cy="63" r="4" fill="#257de0" opacity=".75"/><circle cx="562" cy="119" r="4" fill="#257de0" opacity=".75"/><circle cx="572" cy="105" r="4" fill="#257de0" opacity=".75"/><circle cx="552" cy="87" r="4" fill="#257de0" opacity=".75"/><circle cx="606" cy="102" r="4" fill="#257de0" opacity=".75"/><circle cx="641" cy="33" r="4" fill="#257de0" opacity=".75"/><circle cx="607" cy="79" r="4" fill="#257de0" opacity=".75"/><circle cx="625" cy="115" r="4" fill="#257de0" opacity=".75"/><circle cx="665" cy="109" r="4" fill="#257de0" opacity=".75"/><circle cx="611" cy="87" r="4" fill="#257de0" opacity=".75"/><circle cx="608" cy="16" r="4" fill="#257de0" opacity=".75"/><circle cx="589" cy="90" r="4" fill="#257de0" opacity=".75"/><circle cx="536" cy="81" r="4" fill="#257de0" opacity=".75"/><circle cx="630" cy="70" r="4" fill="#257de0" opacity=".75"/><circle cx="530" cy="86" r="4" fill="#257de0" opacity=".75"/><circle cx="626" cy="17" r="4" fill="#257de0" opacity=".75"/><circle cx="599" cy="101" r="4" fill="#257de0" opacity=".75"/><circle cx="645" cy="63" r="4" fill="#257de0" opacity=".75"/><circle cx="597" cy="80" r="4" fill="#257de0" opacity=".75"/><circle cx="567" cy="66" r="4" fill="#257de0" opacity=".75"/><circle cx="614" cy="120" r="4" fill="#257de0" opacity=".75"/><circle cx="578" cy="32" r="4" fill="#257de0" opacity=".75"/><circle cx="593" cy="89" r="4" fill="#257de0" opacity=".75"/><circle cx="602" cy="84" r="4" fill="#257de0" opacity=".75"/><circle cx="595" cy="113" r="4" fill="#257de0" opacity=".75"/><circle cx="592" cy="107" r="4" fill="#257de0" opacity=".75"/><circle cx="567" cy="68" r="4" fill="#257de0" opacity=".75"/><circle cx="592" cy="55" r="4" fill="#257de0" opacity=".75"/><circle cx="514" cy="62" r="4" fill="#257de0" opacity=".75"/><circle cx="594" cy="49" r="4" fill="#257de0" opacity=".75"/><circle cx="552" cy="64" r="4" fill="#257de0" opacity=".75"/><circle cx="645" cy="84" r="4" fill="#257de0" opacity=".75"/><circle cx="651" cy="60" r="4" fill="#257de0" opacity=".75"/><text x="600" y="186" font-size="15" fill="#12304a" text-anchor="middle" font-weight="700">상관 없음</text><text x="600" y="208" font-size="13.5" fill="#4c6478" text-anchor="middle" font-weight="400">상관계수 약 0.0</text></svg></div><figcaption>1에 가까우면 함께 커지고, -1에 가까우면 한쪽이 커질 때 다른 쪽이 작아져요. 0에 가까우면 직선 관계가 없습니다.</figcaption></figure><div class="cell" data-k="code"><pre><code><span class="n">r</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">[</span><span class="s2">"flipper_length_mm"</span><span class="p">]</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"날개 길이와 몸무게:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">[</span><span class="s2">"bill_length_mm"</span><span class="p">]</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"bill_depth_mm"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"부리 길이와 부리 높이:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>날개 길이와 몸무게: 0.87
+부리 길이와 부리 높이: -0.24
+</pre></div><p>날개가 긴 펭귄이 무거운 것은 자연스러워요. 그런데 두 번째는 이상합니다. <strong>부리가 길수록 부리 높이가 낮다</strong>니요? 그래프로 확인해 봅시다.</p><div class="cell" data-k="code" data-alt="종별로 색을 나눈 부리 길이와 부리 높이 산점도"><pre><code><span class="n">colors</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Adelie"</span><span class="p">:</span> <span class="s2">"#257de0"</span><span class="p">,</span> <span class="s2">"Chinstrap"</span><span class="p">:</span> <span class="s2">"#f47230"</span><span class="p">,</span> <span class="s2">"Gentoo"</span><span class="p">:</span> <span class="s2">"#00b894"</span><span class="p">}</span>
+<span class="n">marks</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Adelie"</span><span class="p">:</span> <span class="s2">"o"</span><span class="p">,</span> <span class="s2">"Chinstrap"</span><span class="p">:</span> <span class="s2">"s"</span><span class="p">,</span> <span class="s2">"Gentoo"</span><span class="p">:</span> <span class="s2">"^"</span><span class="p">}</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">4.6</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">penguins</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"species"</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"bill_length_mm"</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="s2">"bill_depth_mm"</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">36</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="n">marks</span><span class="p">[</span><span class="n">name</span><span class="p">],</span>
+               <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Bill length (mm)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Bill depth (mm)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">penguins</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"species"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"bill_length_mm"</span><span class="p">]</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">g</span><span class="p">[</span><span class="s2">"bill_depth_mm"</span><span class="p">]),</span> <span class="mi">2</span><span class="p">))</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><img src="img/plot3.png" alt="종별로 색을 나눈 부리 길이와 부리 높이 산점도" width="1378" height="846" loading="lazy"><pre>Adelie 0.39
+Chinstrap 0.65
+Gentoo 0.64
+</pre></div><p>종별로 나눠 보면 세 종 모두 <strong>양의 상관</strong>이에요. 전체로 뭉치면 방향이 정반대로 뒤집힙니다.</p><div class="box concept"><h4><b>새 개념</b>심슨의 역설</h4><p>전체를 볼 때와 그룹으로 나눠 볼 때 결론이 <strong>뒤집히는 현상</strong>이에요. 여기서는 부리가 길고 납작한 젠투가 섞이면서 전체 방향이 바뀌었습니다. "혹시 섞여 있는 그룹이 있나?"를 꼭 물어보세요.</p></div><div class="box warn"><h4><b>주의</b>상관관계는 인과관계가 아니에요</h4><p>아이스크림이 많이 팔리는 날에 물놀이 사고도 많아요. 아이스크림이 사고를 일으킨 걸까요? 아니죠. <strong>더운 날씨</strong>라는 숨은 원인이 둘 다 늘린 것입니다.</p></div></section><section id="s9"><h2><span class="num">9</span>빈칸과 이상한 값 다루기</h2><div class="cell" data-k="code"><pre><code><span class="n">penguins</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>species               0
+island                0
+bill_length_mm        2
+bill_depth_mm         2
+flipper_length_mm     2
+body_mass_g           2
+sex                  11
+body_mass_kg          2
+dtype: int64</pre></div><p>빈칸을 다루는 방법은 크게 두 가지예요.</p>
+<ul>
+<li><strong>지우기</strong> <code>dropna()</code>: 빈칸이 아주 적고 지워도 괜찮을 때</li>
+<li><strong>채우기</strong> <code>fillna()</code>: 자료를 잃기 아깝거나, 모든 행의 답이 필요할 때</li>
+</ul><div class="cell" data-k="code"><pre><code><span class="n">by_species</span> <span class="o">=</span> <span class="n">penguins</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"species"</span><span class="p">)[</span><span class="s2">"body_mass_g"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"median"</span><span class="p">)</span>
+<span class="n">filled</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">by_species</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"채우기 전 빈칸:"</span><span class="p">,</span> <span class="n">penguins</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">"/ 채운 뒤:"</span><span class="p">,</span> <span class="n">filled</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>채우기 전 빈칸: 2 / 채운 뒤: 0
+</pre></div><p>전체 중앙값 대신 <strong>같은 종의 중앙값</strong>으로 채웠어요. 젠투의 빈칸을 아델리가 섞인 값으로 채우면 어색하니까요. <code>transform</code>은 묶어서 계산한 값을 원래 표의 줄 수만큼 돌려줍니다.</p>
+<p>이상한 값은 <strong>사분위 범위(IQR)</strong> 규칙으로 찾아볼 수 있어요. 상자 길이의 1.5배보다 더 멀리 떨어진 값을 후보로 봅니다.</p><div class="cell" data-k="extra"><pre><code><span class="c1"># 추가 예제: 키 자료에 섞인 이상한 값</span>
+<span class="n">height</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">158</span><span class="p">,</span> <span class="mi">162</span><span class="p">,</span> <span class="mi">165</span><span class="p">,</span> <span class="mi">167</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">171</span><span class="p">,</span> <span class="mi">175</span><span class="p">,</span> <span class="mi">1680</span><span class="p">])</span>
+<span class="n">q1</span><span class="p">,</span> <span class="n">q3</span> <span class="o">=</span> <span class="n">height</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.25</span><span class="p">),</span> <span class="n">height</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="mf">0.75</span><span class="p">)</span>
+<span class="n">iqr</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">-</span> <span class="n">q1</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"이상치 후보:"</span><span class="p">,</span> <span class="n">height</span><span class="p">[(</span><span class="n">height</span> <span class="o">&lt;</span> <span class="n">q1</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">height</span> <span class="o">&gt;</span> <span class="n">q3</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span><span class="p">)]</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><pre>이상치 후보: [1680]
+</pre></div><p>1680은 168.0에서 소수점을 빠뜨린 것으로 보여요. 하지만 이상치라고 <strong>무조건 지우면 안 됩니다.</strong> 잘못 적힌 값인지, 드물지만 진짜인 값인지 먼저 확인하세요.</p>
+</section><section id="s10"><h2><span class="num">10</span>한 편의 분석으로 정리하기</h2>
+<p>지금까지의 도구로 질문 하나에 답해 봅시다. <strong>"날개 길이로 몸무게를 짐작할 수 있을까?"</strong></p><div class="cell" data-k="code" data-alt="날개 길이와 몸무게 산점도와 추세선"><pre><code><span class="n">d</span> <span class="o">=</span> <span class="n">penguins</span><span class="p">[[</span><span class="s2">"flipper_length_mm"</span><span class="p">,</span> <span class="s2">"body_mass_g"</span><span class="p">]]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+<span class="n">slope</span><span class="p">,</span> <span class="n">intercept</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polyfit</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"flipper_length_mm"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"flipper_length_mm"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"body_mass_g"</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">28</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
+<span class="n">line_x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">172</span><span class="p">,</span> <span class="mi">231</span><span class="p">])</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">line_x</span><span class="p">,</span> <span class="n">slope</span> <span class="o">*</span> <span class="n">line_x</span> <span class="o">+</span> <span class="n">intercept</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f47230"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Flipper length (mm)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Body mass (g)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"날개가 1mm 길어질 때마다 약"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">slope</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"g씩 증가"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"날개 200mm인 펭귄의 짐작 몸무게:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">slope</span> <span class="o">*</span> <span class="mi">200</span> <span class="o">+</span> <span class="n">intercept</span><span class="p">),</span> <span class="s2">"g"</span><span class="p">)</span>
+</code></pre></div><div class="out"><span class="outl">미리 실행해 둔 결과</span><img src="img/plot4.png" alt="날개 길이와 몸무게 산점도와 추세선" width="1414" height="784" loading="lazy"><pre>날개가 1mm 길어질 때마다 약 49.7 g씩 증가
+날개 200mm인 펭귄의 짐작 몸무게: 4156 g
+</pre></div><p>방금 여러분은 <strong>첫 번째 예측 모델</strong>을 만들었어요. 데이터에서 규칙(직선)을 찾아 새로운 값을 짐작하는 것, 이것이 머신러닝의 핵심입니다.</p><div class="box try"><h4>도전 과제: 나만의 분석</h4><p><code>island</code>(섬)에 따라 몸무게가 다른지 알아보세요. 차이가 있다면 정말 <strong>섬</strong> 때문일까요, 아니면 다른 이유일까요?</p><div class="cell" data-k="try"><pre><code><span class="c1"># 여기에 직접 써 보세요</span>
+</code></pre></div><details><summary>답 보기</summary><div class="cell" data-k="try"><pre><code><span class="nb">print</span><span class="p">(</span><span class="n">penguins</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"island"</span><span class="p">)[</span><span class="s2">"body_mass_g"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">penguins</span><span class="p">[</span><span class="s2">"island"</span><span class="p">],</span> <span class="n">penguins</span><span class="p">[</span><span class="s2">"species"</span><span class="p">]))</span>
+</code></pre></div><p>Biscoe 섬의 평균이 가장 무거워요. 그런데 교차표를 보면 무거운 젠투가 <strong>Biscoe에만</strong> 살아요. 섬보다는 종의 차이가 만든 결과일 가능성이 큽니다. 아델리만 골라 섬별로 비교하면 차이가 거의 사라져요.</p></details></div></section><section id="s-quiz"><h2>확인 문제와 점수</h2><p>단답형 50점, 서술형 50점으로 모두 100점입니다. 쓴 답은 자동으로 저장되니 나중에 이어서 풀어도 돼요.</p><div id="quiz"></div><script type="application/json" id="quiz-data">{"short": [{"q": "파이썬 리스트 scores = [80, 95, 70]에서 scores[1]의 값은?", "accept": ["95"], "show": "95", "why": "파이썬은 0부터 세므로 scores[1]은 두 번째 값이에요."}, {"q": "pandas에서 표 전체를 부르는 이름은? (영어 또는 한글)", "accept": ["데이터프레임", "dataframe", "데이터 프레임"], "show": "데이터프레임(DataFrame)", "why": "행과 열로 이루어진 표를 데이터프레임이라고 해요."}, {"q": "df.shape의 결과가 (344, 7)이면 열은 몇 개인가요?", "accept": ["7", "7개", "일곱개"], "show": "7개", "why": "shape는 (행 개수, 열 개수) 순서예요."}, {"q": "자료 2, 3, 5, 8, 100의 중앙값은?", "accept": ["5"], "show": "5", "why": "크기순으로 줄 세운 다섯 값의 한가운데는 세 번째 값인 5예요."}, {"q": "값들이 평균에서 보통 얼마나 떨어져 있는지 나타내는 값의 이름은?", "accept": ["표준편차", "standarddeviation", "std"], "show": "표준편차", "why": "모여 있으면 작고 흩어져 있으면 커요."}, {"q": "한 숫자 자료가 어떻게 퍼져 있는지 볼 때 알맞은 그래프는?", "accept": ["히스토그램", "histogram"], "show": "히스토그램", "why": "구간별 개수를 막대로 나타내 분포를 보여 줘요. 상자그림도 도움이 되지만 모양은 히스토그램이 잘 보여 줍니다."}, {"q": "같은 종류끼리 묶어서 계산하는 pandas 기능의 이름은?", "accept": ["groupby", "그룹바이", "groupby()"], "show": "groupby", "why": "df.groupby('종류')['값'].mean()처럼 써요."}, {"q": "상관계수가 가질 수 있는 가장 작은 값은?", "accept": ["-1", "마이너스1", "-1.0"], "show": "-1", "why": "상관계수는 -1부터 1까지예요."}, {"q": "전체로 볼 때와 그룹으로 나눠 볼 때 결론이 뒤집히는 현상의 이름은?", "accept": ["심슨의역설", "심슨의 역설", "심슨역설", "simpson'sparadox", "simpsonsparadox"], "show": "심슨의 역설", "why": "펭귄의 부리 길이와 높이에서 직접 확인했어요."}, {"q": "빈칸이 있는 행을 지우는 pandas 함수는?", "accept": ["dropna", "dropna()", "df.dropna()"], "show": "dropna()", "why": "채우는 함수는 fillna()예요."}], "essay": [{"q": "평균과 중앙값의 차이를 설명하고, 중앙값을 쓰는 편이 나은 상황의 예를 드세요.", "model": "평균은 모든 값을 더해 개수로 나눈 값이고, 중앙값은 크기순으로 줄 세웠을 때 가운데 있는 값이다. 평균은 아주 크거나 작은 값에 끌려가지만 중앙값은 잘 흔들리지 않는다. 그래서 몇 명만 아주 부자인 마을의 소득처럼 극단적인 값이 있는 자료에서는 중앙값이 보통 사람을 더 잘 나타낸다.", "rubric": [["평균의 뜻을 바르게 썼다", 2], ["중앙값의 뜻을 바르게 썼다", 3], ["극단적인 값(이상치)의 영향 차이를 설명했다", 3], ["알맞은 예를 들었다", 2]]}, {"q": "‘아이스크림 판매량이 늘면 물놀이 사고가 늘어난다’는 자료를 보고 ‘아이스크림 판매를 금지하자’고 주장하는 사람이 있습니다. 무엇이 잘못되었나요?", "model": "두 값이 함께 늘어난다는 상관관계를 원인과 결과로 착각했다. 더운 날씨라는 다른 원인이 아이스크림 판매와 물놀이를 모두 늘린 것으로 볼 수 있다. 따라서 아이스크림 판매를 금지해도 사고는 줄지 않을 것이다. 원인을 확인하려면 기온이 비슷한 날끼리 비교해 봐야 한다.", "rubric": [["상관관계와 인과관계가 다르다고 지적했다", 4], ["더운 날씨 같은 숨은 원인을 제시했다", 4], ["금지해도 효과가 없거나 추가 확인이 필요하다고 결론지었다", 2]]}, {"q": "데이터를 처음 받았을 때 확인할 것을 세 가지 이상 쓰고, 각각 왜 필요한지 설명하세요.", "model": "첫째, 행과 열의 개수를 확인해 자료의 크기를 안다. 둘째, 앞부분을 몇 줄 보고 각 열에 어떤 값이 들었는지 파악한다. 셋째, 자료형을 확인해 숫자형과 범주형을 구분한다. 넷째, 빈칸의 개수를 세어 지울지 채울지 정한다. 다섯째, 가장 큰 값과 작은 값을 보고 잘못 적힌 값이 있는지 살핀다.", "rubric": [["확인할 것을 세 가지 이상 썼다", 6], ["각각의 이유를 설명했다", 4]]}, {"q": "키 자료에서 1680이라는 값을 발견했습니다. 어떻게 처리할지 순서대로 설명하세요.", "model": "먼저 이 값이 잘못 적힌 것인지 진짜 값인지 확인한다. 사람의 키가 1680cm일 수는 없으므로 168.0의 소수점을 빠뜨렸을 가능성이 크다. 원본 기록이나 조사한 사람에게 확인해서 맞으면 168로 고친다. 확인할 수 없으면 빈칸으로 바꾸거나 빼고, 어떻게 처리했는지 기록해 둔다.", "rubric": [["바로 지우지 않고 먼저 확인한다고 썼다", 4], ["잘못 적힌 값일 가능성을 근거와 함께 설명했다", 3], ["고치기, 빼기 등 처리 방법이나 기록을 언급했다", 3]]}, {"q": "‘Biscoe 섬의 펭귄이 가장 무겁다. 그러니 그 섬의 먹이가 좋을 것이다.’라는 주장을 데이터로 어떻게 검토하겠습니까?", "model": "섬마다 사는 종이 다른지 먼저 확인한다. 교차표를 보면 무거운 젠투 펭귄이 Biscoe 섬에만 살고 있어 평균이 높아졌을 수 있다. 여러 섬에 모두 사는 아델리 펭귄만 골라 섬별 평균을 비교하면 섬의 영향을 더 공정하게 볼 수 있다. 차이가 거의 없다면 섬보다 종의 차이라고 보는 것이 맞고, 먹이에 대한 자료가 없으므로 먹이 때문이라고 결론 내릴 수 없다.", "rubric": [["종이 섞여 있을 가능성을 지적했다", 4], ["같은 종끼리 비교하는 방법을 제시했다", 4], ["지금 자료만으로 먹이가 원인이라고 할 수 없다고 썼다", 2]]}]}</script></section><div class="next"><a href="../">처음으로</a><a href="../a-titanic/">다음: 타이타닉 생존자 예측</a></div></main></div>
+<footer><div><p>데이터: Palmer Penguins(Gorman 외, CC0)</p><p>진도와 점수는 이 브라우저에만 저장되며 서버로 보내지 않습니다.</p><p><a href="https://github.com/nabilera1/Kaggle-Knowhow">GitHub 저장소</a>에서 노트북을 내려받고 의견을 남길 수 있어요.</p></div></footer>
+<script src="../assets/runner.js"></script><script src="../assets/quiz.js"></script><script>{const A=[...document.querySelectorAll(".toc a")],o=new IntersectionObserver(s=>s.forEach(e=>{if(e.isIntersecting)A.forEach(a=>a.parentNode.classList.toggle("on",a.hash=="#"+e.target.id))}),{rootMargin:"-12% 0px -80%"});document.querySelectorAll("main section").forEach(s=>o.observe(s))}</script>
+</body></html>
